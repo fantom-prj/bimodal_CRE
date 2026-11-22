@@ -3,19 +3,25 @@
 Regenerates the promoter-collapsed odds-ratio/p-value enrichment table used
 by ExtFig7a.
 
-* `build_ep_enrichment_data.R` — tests whether pairs of epigenomic features
-  (chromatin state, stage-specific super-enhancer membership, CpG islands,
-  TATA boxes) co-occur more or less often than expected between an enhancer
-  and the promoter(s) it regulates in the GRN, across 9 enhancer features x 9
-  promoter features x 3 edge strata (all edges / expressed-enhancer edges /
-  mediating-enhancer edges), FDR-corrected within stratum. Mediating-enhancer
-  status (an enhancer that is itself under TF control) is resolved directly
-  from the network's edge structure. Each chromatin state (Active, Primed,
-  Repressed, Bivalent) counts as present when the peak has that state in at
-  least one of iPSC, NSC and Neuron.
+* `build_ep_enrichment_data.R` — tests whether epigenomic features of an
+  enhancer and of the promoter(s) it regulates in the GRN co-occur more or
+  less often than expected, separately in each cell type (iPSC, NSC, Neuron),
+  with both sides taken from the same cell type. Enhancer features: chromatin
+  state Active / Primed / Repressed, super-enhancer, CpG island, TATA box.
+  Promoter features: chromatin state Active / Bivalent, super-enhancer, CpG
+  island, TATA box. Repeated over all enhancer-promoter edges, edges from
+  transcribed enhancers and edges from non-transcribed enhancers, giving a
+  3 x 3 (stratum x cell type) lattice of 6 x 5 tests, FDR-corrected within
+  each panel.
 
-Reads the full lasso network + dataset (via `primary_data_folder`) and the
-peak feature table `all_aCRE.TSS.access.markalone_cuttag.tsv.gz` (via
-`raw_data_folder` — see `../config.R`).
+Reads the filtered network `lasso_network_filtered.rds` (via
+`primary_data_folder`) and the peak feature table
+`all_aCRE.TSS.access.markalone_cuttag.tsv.gz` (via `raw_data_folder` — see
+`../config.R`).
 
-Writes `ExtFig7/data/ep_enrichment_collapsed.csv` (243 rows = 9x9x3).
+Writes `ExtFig7/data/ep_enrichment_collapsed.csv` (270 rows = 3 strata x 3
+cell types x 6 x 5).
+
+Cross-check (current network): 49,107 enhancer-promoter pairs (31,178
+enhancers, 16,318 promoters); transcribed stratum 12,546 pairs (5,865
+enhancers), non-transcribed stratum 36,561 pairs (25,313 enhancers).

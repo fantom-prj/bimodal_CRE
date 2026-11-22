@@ -40,20 +40,10 @@ significance_threshold <- 0.05
 res_collapsed <- read.csv(paste0(path_extfig7_data, 'ep_enrichment_collapsed.csv'),
                           stringsAsFactors = FALSE)
 
-feature_display <- c(
-  any.Active_enhancer    = 'Active',    any.Active_promoter    = 'Active',
-  any.Primed_enhancer    = 'Primed',    any.Primed_promoter    = 'Primed',
-  any.Repressed_enhancer = 'Repressed', any.Repressed_promoter = 'Repressed',
-  any.Bivalent_enhancer  = 'Bivalent',  any.Bivalent_promoter  = 'Bivalent',
-  iPSC_SE_enhancer   = 'iPSC SE',   iPSC_SE_promoter   = 'iPSC SE',
-  NSC_SE_enhancer    = 'NSC SE',    NSC_SE_promoter    = 'NSC SE',
-  Neuron_SE_enhancer = 'Neuron SE', Neuron_SE_promoter = 'Neuron SE',
-  CGI_enhancer       = 'CGI',       CGI_promoter       = 'CGI',
-  TATA_box_enhancer  = 'TATA box',  TATA_box_promoter  = 'TATA box'
-)
-feature_levels  <- c('Active', 'Primed', 'Repressed', 'Bivalent', 'iPSC SE', 'NSC SE', 'Neuron SE', 'CGI', 'TATA box')
-stratum_display <- c(all = 'All enhancers', tCRE_all = 'Transcribed enhancers',
-                     mediating = 'Mediating enhancers')
+feature_display <- c(Active = 'Active', Primed = 'Primed', Repressed = 'Repressed',
+                     Bivalent = 'Bivalent', SE = 'SE', CGI = 'CGI', TATA_box = 'TATA box')
+stratum_display <- c(all = 'All enhancers', transcribed = 'Transcribed enhancers',
+                     non_transcribed = 'Non-transcribed enhancers')
 
 min_pval <- min(res_collapsed$adjpvalue[res_collapsed$adjpvalue > 0], na.rm = TRUE)
 
@@ -64,10 +54,12 @@ res_plot <- res_collapsed %>%
     significant = adjpvalue <= significance_threshold & !is.na(adjpvalue),
     odds_ratio  = ifelse(!significant, NA_real_, odds_ratio),
     log10p      = ifelse(!significant, NA_real_, log10p),
-    enhancer    = factor(dplyr::recode(enhancer, !!!feature_display), levels = feature_levels),
-    promoter    = factor(dplyr::recode(promoter, !!!feature_display), levels = rev(feature_levels)),
-    stratum     = factor(dplyr::recode(stratum, !!!stratum_display),
-                         levels = unname(stratum_display))
+    enhancer    = factor(feature_display[enhancer_feature],
+                         levels = feature_display[c('Active', 'Primed', 'Repressed', 'SE', 'CGI', 'TATA_box')]),
+    promoter    = factor(feature_display[promoter_feature],
+                         levels = rev(feature_display[c('Active', 'Bivalent', 'SE', 'CGI', 'TATA_box')])),
+    stratum     = factor(stratum_display[stratum], levels = stratum_display),
+    cell_type   = factor(cell_type, levels = c('iPSC', 'NSC', 'Neuron'))
   )
 
 ext_f7a <- ggplot(res_plot, aes(x = enhancer, y = promoter)) +
@@ -83,7 +75,7 @@ ext_f7a <- ggplot(res_plot, aes(x = enhancer, y = promoter)) +
                       values = c('FALSE' = 'grey80', 'TRUE' = 'black'),
                       guide  = 'none') +
   scale_size_continuous(name = '-log10(adj. p)', range = c(1, 5)) +
-  facet_wrap(~stratum) +
+  facet_grid(stratum ~ cell_type) +
   theme1 +
   theme(
     axis.text.x      = element_text(angle = 25, hjust = 1, vjust = 1),
@@ -92,7 +84,7 @@ ext_f7a <- ggplot(res_plot, aes(x = enhancer, y = promoter)) +
   ) +
   labs(x = 'Enhancer feature', y = 'Promoter feature', title="Enrichment of chromatin feature between connected enhancer-promoter")
 
-pdf(paste0(path_extfig7,"ext_f7a.ep_enrichment_collapsed2.pdf"), width = 7, height = 3.1)
+pdf(paste0(path_extfig7,"ext_f7a.ep_enrichment_collapsed2.pdf"), width = 7, height = 5.6)
 print(ext_f7a)
 dev.off()
 
