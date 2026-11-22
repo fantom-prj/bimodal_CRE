@@ -1,20 +1,13 @@
 #### Regeneration script: per-enhancer centrality statistics (provenance) ####
 #
-# Supplies the per-enhancer centrality table used by FOUR panels:
-#   Fig6d     screen-coverage scatter
-#   Fig6e     screen correlation heatmap
-#   ExtFig6d  GSEA enrichment plots
-#   ExtFig6e  hit-score sign vs triplet participation bar
+# Supplies the per-enhancer centrality table read by build_centrality_gsea.R
+# (ExtFig6d).
 #
-# This script performs no computation. Its three inputs are produced in
-# primary_data_folder by the two build scripts in this folder:
-#   build_enhancer_stats.R   all_enhancers_stats.csv (positive_only = FALSE,
-#                            i.e. the `all_edges` analysis; per-stratum
-#                            |estimate| p90 filter applied)
-#   build_screen_overlap.R   screen_overlap_enhancers.csv,
-#                            screen_overlap_promoters.csv
-# Run those first; this script copies the three files into Fig6/data/ so the
-# panel scripts read one documented location.
+# This script performs no computation. Its input is produced in
+# primary_data_folder by build_enhancer_stats.R (positive_only = FALSE, i.e.
+# the `all_edges` analysis; per-stratum |estimate| p90 filter applied). Run
+# that first; this script copies the file into Fig6/data/ so the downstream
+# scripts read one documented location.
 #
 # `all_enhancers_stats.csv` columns used downstream:
 #   enhancer                 peak id
@@ -26,15 +19,8 @@
 #   n_regulated_promoters    per-enhancer annotations
 # 53,236 enhancers in the all_edges analysis.
 #
-# The two screen-overlap tables record how each CRISPRi neurogenesis screen
-# peak overlaps the network's enhancer and promoter peaks. Each row is one
-# (screen peak x network peak x contrast) triple; `hit_score` is NA for
-# screen peaks with no quantified score in the screen results.
-#
-# Outputs (into Fig6/data/):
+# Output (into Fig6/data/):
 #   all_enhancers_stats.csv
-#   screen_overlap_enhancers.csv
-#   screen_overlap_promoters.csv
 
 rm(list = ls())
 
@@ -45,19 +31,15 @@ analysis <- 'all_edges'   # 'all_edges' or 'positive_only'; the panels use all_e
 
 centrality_folder <- file.path(primary_data_folder, '10_enhancer_centrality')
 stats_file        <- file.path(centrality_folder, analysis, 'all_enhancers_stats.csv')
-enh_overlap_file  <- file.path(centrality_folder, 'screen_overlap_enhancers.csv')
-prom_overlap_file <- file.path(centrality_folder, 'screen_overlap_promoters.csv')
 
 out_folder <- '../../Fig6/data'
 # ──────────────────────────────────────────────────────────────────────────────
 
 dir.create(out_folder, showWarnings = FALSE, recursive = TRUE)
 
-for (f in c(stats_file, enh_overlap_file, prom_overlap_file)) {
-  if (!file.exists(f)) stop('Missing input: ', f)
-  file.copy(f, file.path(out_folder, basename(f)), overwrite = TRUE)
-  message('Copied: ', basename(f))
-}
+if (!file.exists(stats_file)) stop('Missing input: ', stats_file)
+file.copy(stats_file, file.path(out_folder, basename(stats_file)), overwrite = TRUE)
+message('Copied: ', basename(stats_file))
 
 stats <- read.csv(file.path(out_folder, 'all_enhancers_stats.csv'),
                   stringsAsFactors = FALSE)

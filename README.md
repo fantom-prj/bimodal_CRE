@@ -43,7 +43,7 @@ Transcription factors (TFs) establish cellular identity through coordinated regu
 | Enhancer roles and epigenomic feature enrichment | code |
 | Concordance with Activity-by-Contact predictions | code |
 | Contribution of enhancer transcriptional activity | code |
-| Enhancer centrality and CRISPRi screen association | code |
+| Enhancer centrality | code |
 | Multiple testing | code |
 
 

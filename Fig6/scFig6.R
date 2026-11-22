@@ -6,7 +6,6 @@ path_code      <- paste0(primary_folder, 'Data_and_code/')
 library(ggplot2)
 library(dplyr)
 library(ggforce)
-library(ggrastr)
 
 #=====================
 theme1=theme(  panel.background = element_rect(fill = "white", color = "white", linewidth = 0.25, linetype = "solid"),
@@ -226,95 +225,6 @@ f6c <- ggplot() +
 
 pdf(paste0(path_fig6,"f6c.new_route_donut.pdf"), width = 3.66, height = 3.4)
 print(f6c)
-dev.off()
-
-#============================
-# fig 6d
-
-analysis <- 'all_edges'
-stats       <- read.csv(paste0(path_fig6_data, 'all_enhancers_stats.csv'),
-                        stringsAsFactors = FALSE)
-enh_overlap <- read.csv(paste0(path_fig6_data, 'screen_overlap_enhancers.csv'),
-                        stringsAsFactors = FALSE)
-scored_ids <- unique(enh_overlap$network_peak_id[!is.na(enh_overlap$hit_score)])
-
-stats$screen_coverage <- factor(
-  dplyr::case_when(stats$enhancer %in% scored_ids ~ 'scored',
-                   TRUE                           ~ 'not_covered'),
-  levels = c('scored', 'not_covered'))
-
-n_s  <- sum(stats$screen_coverage == 'scored')
-n_nc <- sum(stats$screen_coverage == 'not_covered')
-message('Enhancers: ', nrow(stats), '  scored: ', n_s, '  not covered: ', n_nc)
-
-colour_vals <- c(scored = '#D7191C', not_covered = 'grey75')
-size_vals   <- c(scored = 0.8,       not_covered = 0.25)   # source: 2.5 / 0.8
-alpha_vals  <- c(scored = 0.95,      not_covered = 0.35)
-label_vals  <- c(scored      = paste0('Scored (', n_s, ')'),
-                 not_covered = paste0('Not scored (', n_nc, ')'))
-
-stats0=stats[which(stats$screen_coverage=="not_covered"),]
-stats1=stats[which(stats$screen_coverage!="not_covered"),]
-f6d <- ggplot() +
-  geom_point_rast(data=stats0, aes(x=log10(triplet_pairs + 1), y=cum_abs_estimate_total, color = screen_coverage, size  = screen_coverage, alpha = screen_coverage)) +
-  geom_point_rast(data=stats1, aes(x=log10(triplet_pairs + 1), y=cum_abs_estimate_total, color = screen_coverage, size  = screen_coverage, alpha = screen_coverage)) +
-  scale_color_manual(values = colour_vals, labels = label_vals,
-                     name = 'Screen coverage') +
-  scale_size_manual(values = size_vals, labels = label_vals,
-                    name = 'Screen coverage') +
-  scale_alpha_manual(values = alpha_vals, labels = label_vals,
-                     name = 'Screen coverage') +
-  scale_x_continuous(name = 'Triplet-pair count (log10 scale)') +
-  scale_y_continuous(name = 'Cumulative |estimate| (in + out edges)') +
-  labs(title=paste0("Network centrality of ", format(nrow(stats), big.mark = ","), " enhancers")) +
-  theme1+theme(legend.position = "bottom")
-
-pdf(paste0(path_fig6,"f6d.screen_coverage_scatter2.pdf"), width = 2.5, height = 3)
-print(f6d)
-dev.off()
-
-#============================
-# fig 6e
-
-analysis <- 'all_edges'
-
-contrast_order  <- c('NSC_P2vsNeuron', 'NSC_P0vsNSC_P2', 'iPSvsNSC_P0')
-contrast_labels <- c(iPSvsNSC_P0    = 'iPS vs NSC P0',
-                     NSC_P0vsNSC_P2 = 'NSC P0 vs NSC P2',
-                     NSC_P2vsNeuron = 'NSC P2 vs Neuron')
-
-cor_res <- read.csv(paste0(path_fig6_data, 'screen_correlation.csv'),
-                    stringsAsFactors = FALSE)
-
-message('Tests: ', nrow(cor_res), '  FDR<0.05: ',
-        sum(cor_res$fdr < 0.05, na.rm = TRUE), '  n per test: ', cor_res$n[1])
-
-cor_res$contrast_f <- factor(cor_res$contrast, levels = contrast_order)
-cor_res$axis_label <- ifelse(cor_res$axis == 'triplet_pairs',
-                             'Triplet-pair count', 'Cumulative |estimate|')
-
-f6e <- ggplot(cor_res, aes(y = contrast_f, x = axis_label, fill = rho)) +
-  geom_tile(color = 'grey90', linewidth = 0.4) +
-  geom_tile(data = dplyr::filter(cor_res, fdr < 0.05),
-            color = 'black', linewidth = 0.6, fill = NA) +
-  scale_x_discrete(labels = contrast_labels, position = "top") +
-  scale_fill_gradient2(low = '#2166AC', mid = 'white', high = '#B2182B',
-                       midpoint = 0, name = 'Spearman rho') +
-  geom_text(aes(label = paste0('rho=', round(rho, 2), '\n',
-                               'FDR=', signif(fdr, 2))),
-            size = 1.8) +
-  labs(title="Correlations between CRISPRi hit\nscores and enhancer centrality")+
-  labs(x = NULL, y = NULL) +
-  theme1 +
-  theme(axis.text.x     = element_text(angle = 25, hjust = 0),
-        legend.key.size = unit(0.4, 'cm'),
-        axis.line = element_blank(),
-        panel.grid.major = element_blank(),
-        axis.ticks = element_blank(),
-        legend.position = "bottom")
-
-pdf(paste0(path_fig6,"f6e.screen_correlation_heatmap2.pdf"), width = 2, height = 3)
-print(f6e)
 dev.off()
 
 #===============================================================================

@@ -1,8 +1,7 @@
-# Per-enhancer centrality statistics and screen overlap
+# Per-enhancer centrality statistics
 
-Supplies the per-enhancer centrality table and the two screen-overlap tables
-read by four Fig6 panels: Fig6d, Fig6e, ExtFig6d and ExtFig6e (and by
-`../screen_correlation/`).
+Supplies the per-enhancer centrality table and the GSEA tables behind
+ExtFig6d.
 
 Run in this order, from inside this folder:
 
@@ -16,30 +15,22 @@ Run in this order, from inside this folder:
    activating edges only. Reads the lasso network and `dataset.rds` via
    `primary_data_folder`. Writes
    `[primary_data_folder]/10_enhancer_centrality/all_edges/all_enhancers_stats.csv`.
-2. `build_screen_overlap.R` — overlaps the CRISPRi neurogenesis screen's
-   peak library with the network's promoter and enhancer peaks by genomic
-   coordinates (full, unfiltered network: the overlap is purely positional).
-   Reads `all_promoter_coordinate.bed` (screen peak library) and
-   `overall.promoter.base.result.osc` (screen results) via `raw_data_folder`.
-   Writes `screen_overlap_enhancers.csv` and `screen_overlap_promoters.csv`
-   into `[primary_data_folder]/10_enhancer_centrality/`.
-3. `copy_enhancer_stats.R` — performs no computation; copies the three
-   files into `Fig6/data/` so the panel scripts read one documented location.
+2. `copy_enhancer_stats.R` — performs no computation; copies
+   `all_enhancers_stats.csv` into `Fig6/data/` so the panel scripts read one
+   documented location.
+3. `build_centrality_gsea.R` — GSEA of the two centrality rankings against
+   the expressed-enhancer and mediating-enhancer sets (the
+   `mediating_TRUE` x `triplet_pairs` run is skipped, since non-mediating
+   enhancers have `triplet_pairs = 0` by definition, and BH covers the 3
+   remaining runs). Also writes the running enrichment-score curves
+   (subsampled to ~4000 points per panel) and the hit positions for the
+   rug. Reads and writes `Fig6/data/`.
 
 Columns used downstream: `enhancer`; `triplet_pairs`; `cum_abs_estimate_total`;
 and the `is_expressed` (the enhancer has a tCRE measurement) / `is_mediating`
 (on >= 1 complete TF -> enhancer -> promoter path) / `n_regulating_TFs` /
-`n_regulated_genes` / `n_regulated_promoters` annotations. In the
-screen-overlap tables each row is one (screen peak x network peak x contrast)
-triple, with `hit_score` NA for screen peaks that have no quantified score in
-the screen results.
+`n_regulated_genes` / `n_regulated_promoters` annotations.
 
 Cross-check (published network): 53,236 enhancers in the `all_edges`
-analysis, of which 9,452 expressed and 11,310 mediating; 16,596 promoter and
-5,322 enhancer screen-overlap rows.
-
-If `build_screen_overlap.R` stops in `findOverlaps` with
-`build_NCList: memory allocation failed` — even on a handful of ranges —
-the cause is not memory: the installed IRanges / S4Vectors / GenomicRanges
-come from different Bioconductor releases. Reinstall them from a single
-release (`BiocManager::valid()` lists the mismatched packages).
+analysis, of which 9,452 expressed and 11,310 mediating. GSEA: all three
+meaningful runs have p < 1e-50 (NES 1.04, 1.57 and 2.29).

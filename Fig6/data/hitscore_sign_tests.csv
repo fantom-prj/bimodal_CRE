@@ -1,7 +1,0 @@
-"analysis","contrast","test","n","n_pos","n_neg","OR","CI_lo","CI_hi","pval","fdr"
-"all_edges","NSC_P0vsNSC_P2","Fisher: triplet_pairs>0 x hit_score sign",156,90,66,2.24354081373427,1.034776111612,5.06438670680464,0.0348843628377768,0.0552030611038718
-"all_edges","NSC_P2vsNeuron","Fisher: triplet_pairs>0 x hit_score sign",156,65,91,0.462465439418718,0.204852629247241,1.00303814158681,0.0368020407359145,0.0552030611038718
-"all_edges","iPSvsNSC_P0","Fisher: triplet_pairs>0 x hit_score sign",156,100,56,0.545205272223448,0.255535074527859,1.16254939320301,0.104129269767652,0.104129269767652
-"all_edges","NSC_P0vsNSC_P2","Wilcoxon: cum_abs_estimate_total ~ hit_score sign",156,90,66,NA,NA,NA,0.492122984272788,0.738184476409182
-"all_edges","NSC_P2vsNeuron","Wilcoxon: cum_abs_estimate_total ~ hit_score sign",156,65,91,NA,NA,NA,0.42904004746036,0.738184476409182
-"all_edges","iPSvsNSC_P0","Wilcoxon: cum_abs_estimate_total ~ hit_score sign",156,100,56,NA,NA,NA,0.831772049137767,0.831772049137767

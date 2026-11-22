@@ -4,7 +4,7 @@ This document covers the subset of `Data_and_code/` subfolders behind
 Figures 5-6 and Extended Data Figure 7: `grn_reconstruction_pipeline/`,
 `tf_effects_clustering/`, `threshold_sensitivity_sweep/`,
 `chipseq_eqtl_validation/`, `network_basic_stats/`, `tCRE_topology/`,
-`enhancer_centrality_stats/`, `screen_correlation/`, `ep_enrichment/`,
+`enhancer_centrality_stats/`, `ep_enrichment/`,
 `tf_tf_umap/`, `abc_validation/`, and `network_loading/` — plus `config.R`
 at the top of this folder. 
 
@@ -35,8 +35,7 @@ consumers.
 | `network_basic_stats/` | Node/edge counts across all 8 network variants | Ext5c (both node and edge panels) |
 | `abc_validation/` | Network-tier vs ABC concordance F1 table (`tier_comparison.csv`) | Ext5d |
 | `tCRE_topology/` | New-route triplet table + distance-binning tables (with/without tCRE) | Fig6b, Fig6c, Ext6b, Ext6c |
-| `enhancer_centrality_stats/` | Copy of the pipeline's `all_enhancers_stats.csv` + screen overlap tables | Fig6d, Fig6e, Ext6d, Ext6e |
-| `screen_correlation/` | Screen hit-score correlation, GSEA, and hit-score-sign test tables | Fig6e, Ext6d, Ext6e |
+| `enhancer_centrality_stats/` | Copy of the pipeline's `all_enhancers_stats.csv` + GSEA of the centrality rankings | Ext6d |
 | `ep_enrichment/` | Promoter-collapsed epigenomic feature enrichment table | Ext7a |
 | `tf_tf_umap/` | TF coefficient/association matrices + fixed UMAP layout + dominance classification | Ext7b |
 | `network_loading/` | Shared helper (`load_and_filter_network.R`) + canonical `network_thresholds.txt` (written by `grn_reconstruction_pipeline/6_filter_network.R`) — sourced by most of the above, not a data-producer itself | (infrastructure only) |
