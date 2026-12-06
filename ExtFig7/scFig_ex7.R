@@ -39,6 +39,9 @@ theme1=theme(  panel.background = element_rect(fill = "white", color = "white", 
 significance_threshold <- 0.05
 res_collapsed <- read.csv(paste0(path_extfig7_data, 'ep_enrichment_collapsed.csv'),
                           stringsAsFactors = FALSE)
+# The enhancer TATA-box column is tested in every panel but never significant,
+# so it is not drawn; FDR is still computed over all 30 tests per panel.
+res_collapsed <- res_collapsed[res_collapsed$enhancer_feature != 'TATA_box', ]
 
 feature_display <- c(Active = 'Active', Primed = 'Primed', Repressed = 'Repressed',
                      Bivalent = 'Bivalent', SE = 'SE', CGI = 'CGI', TATA_box = 'TATA box')
@@ -55,7 +58,7 @@ res_plot <- res_collapsed %>%
     odds_ratio  = ifelse(!significant, NA_real_, odds_ratio),
     log10p      = ifelse(!significant, NA_real_, log10p),
     enhancer    = factor(feature_display[enhancer_feature],
-                         levels = feature_display[c('Active', 'Primed', 'Repressed', 'SE', 'CGI', 'TATA_box')]),
+                         levels = feature_display[c('Active', 'Primed', 'Repressed', 'SE', 'CGI')]),
     promoter    = factor(feature_display[promoter_feature],
                          levels = rev(feature_display[c('Active', 'Bivalent', 'SE', 'CGI', 'TATA_box')])),
     stratum     = factor(stratum_display[stratum], levels = stratum_display),
@@ -63,7 +66,11 @@ res_plot <- res_collapsed %>%
   )
 
 ext_f7a <- ggplot(res_plot, aes(x = enhancer, y = promoter)) +
-  geom_point(aes(size = log10p, fill = odds_ratio, colour = significant),
+  # non-significant cells: a small grey dot, so every tested pair is visible
+  geom_point(data = dplyr::filter(res_plot, !significant),
+             shape = 16, size = 0.5, colour = 'grey60') +
+  geom_point(data = dplyr::filter(res_plot, significant),
+             aes(size = log10p, fill = odds_ratio, colour = significant),
              shape = 21, stroke = 0.5) +
   geom_text(aes(label = ifelse(significant, round(odds_ratio, 2), '')),
             size = 1.6, colour = 'black', fontface = 'bold',
@@ -84,7 +91,7 @@ ext_f7a <- ggplot(res_plot, aes(x = enhancer, y = promoter)) +
   ) +
   labs(x = 'Enhancer feature', y = 'Promoter feature', title="Enrichment of chromatin feature between connected enhancer-promoter")
 
-pdf(paste0(path_extfig7,"ext_f7a.ep_enrichment_collapsed2.pdf"), width = 7, height = 5.6)
+pdf(paste0(path_extfig7,"ext_f7a.ep_enrichment_collapsed2.pdf"), width = 6.3, height = 5.6)
 print(ext_f7a)
 dev.off()
 
