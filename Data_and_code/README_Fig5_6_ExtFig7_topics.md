@@ -59,8 +59,7 @@ Each figure's panels are saved as standalone PDF files in that figure's own
 panels into one page: each multi-panel figure is composed by hand in Affinity
 Designer from these panel files (`Fig5/scFig5.afdesign`,
 `Fig5/scexFig5.afdesign`, `Fig6/scFig6.afdesign`, `Fig6/scexFig6.afdesign`,
-`ExtFig7/scexFig7.afdesign`). The exported PDFs next to them
-(`*_obsolete.pdf`) predate the current panels.
+`ExtFig7/scexFig7.afdesign`).
 
 ## Computational environment
 
