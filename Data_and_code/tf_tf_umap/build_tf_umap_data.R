@@ -7,7 +7,8 @@
 # outgoing regulatory influence on other TFs is carried mostly through direct
 # edges (TF -> promoter(TF)) or indirect ones (TF -> enhancer -> promoter(TF)):
 #   - Network loading + filtering: adjpvalue, dev_ratio, per-stratum
-#     |estimate| p90, positive-only Enhancer_promoter edges.
+#     |estimate| p90 (all edges, positive and negative, as in the other
+#     analyses).
 #   - TF co-expression (Spearman on pseudotime-smoothed expression) and three
 #     TF-to-TF regulatory weight matrices: direct-only, indirect-only, and
 #     combined (the stronger of the two per TF pair).
@@ -64,10 +65,6 @@ message('Loading network...')
 network <- readRDS(network_file)
 network <- filter_network(network, thresholds, apply_estimate_threshold = apply_estimate_threshold)
 
-# keep only positive Enhancer_promoter edges (activating enhancer-promoter
-# links only; repressive links are excluded from the indirect regulatory path)
-to_remove <- which(network$link_type == 'Enhancer_promoter' & network$estimate < 0)
-if (length(to_remove) > 0) network <- network[-to_remove, ]
 message('  Edges after filtering: ', nrow(network))
 
 message('Loading dataset and pseudotime...')

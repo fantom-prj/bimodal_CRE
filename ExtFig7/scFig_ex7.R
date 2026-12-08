@@ -135,11 +135,15 @@ make_dom_panel <- function(layout, edge_df_panel, tfs_label, title_str) {
     geom_edge_diagonal(aes(width = value), color = 'grey75', alpha = 0.4) +
     scale_edge_width_continuous(range = c(0.01, 0.3), limits = edge_lims, guide = 'none') +
     geom_node_point(aes(size = pr, colour = dominance), alpha = 0.85) +
+    # thin grey leader lines for labels pushed away from crowded nodes; fixed
+    # seed so the label placement is reproducible
     geom_node_text(aes(label = name, filter = name %in% tfs_label),
-                   size = 1.8, repel = TRUE) +
+                   size = 1.8, repel = TRUE, seed = 1,
+                   segment.size = 0.2, segment.colour = 'grey40') +
     scale_size_continuous(name = 'Reverse\nPageRank', range = c(0.5, 3)) +
     scale_colour_manual(name = 'Dominance category', values = dom_colours, drop = FALSE) +
-    guides(colour = guide_legend(override.aes = list(size = 2.5))) +
+    guides(size = guide_legend(order = 1),
+           colour = guide_legend(order = 2, override.aes = list(size = 2.5))) +
     theme_graph(background = 'white',  base_size = 6, base_family="Helvetica") +
     theme(legend.text  = element_text(size = 5),
           legend.title = element_text(size = 6),
