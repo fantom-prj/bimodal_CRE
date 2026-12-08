@@ -442,8 +442,6 @@ draw_subnetwork <- function(sn, title = NULL) {
     annotate('segment', x = 0.1, xend = 0.9, y = -0.5, yend = -0.5, colour = halo_col, linewidth = 1.9) +
     annotate('text', x = 1.05, y = -0.5, label = 'link found only when enhancer transcription is measured',
              size = 1.7, hjust = 0) +
-    annotate('text', x = 0.1, y = -1.05, hjust = 0, size = 1.7,
-             label = 'Each edge attaches to the enhancer measurement that carries it: ATAC (accessibility) or TSS (transcription).') +
     geom_text(data = tfs, aes(x = x_tf_label, y = y, label = label), size = 2.0, hjust = 1, fontface = 'bold') +
     geom_text(data = genes, aes(x = x_gene_label, y = y, label = text), size = 1.9, hjust = 0) +
     scale_colour_manual(values = sign_cols, breaks = c('positive', 'negative'), name = 'Coefficient') +
@@ -464,7 +462,7 @@ draw_subnetwork <- function(sn, title = NULL) {
 
 # Full figure width, legends on the right.
 f6e <- draw_subnetwork('TEAD4_chr17', 'TEAD4 subnetwork (chr17)')
-pdf(paste0(path_fig6, "f6e.subnetwork_TEAD4_chr17.pdf"), width = 7.0, height = 3.1)
+pdf(paste0(path_fig6, "f6e.subnetwork_TEAD4_chr17.pdf"), width = 7.0, height = 3.0)
 print(f6e)
 dev.off()
 
