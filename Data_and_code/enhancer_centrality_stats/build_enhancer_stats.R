@@ -1,6 +1,6 @@
 #### Regeneration script: per-enhancer centrality statistics ####
 #
-# Feeds (via copy_enhancer_stats.R -> Fig6/data/): ExtFig6d, through
+# Feeds (via copy_enhancer_stats.R -> Fig6/data/): Fig6d, through
 # build_centrality_gsea.R.
 #
 # For every enhancer in the filtered GRN, computes two centrality axes:

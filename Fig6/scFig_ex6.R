@@ -5,8 +5,6 @@ path_code      <- paste0(primary_folder, 'Data_and_code/')
 
 library(ggplot2)
 library(dplyr)
-library(scales)
-library(patchwork)
 
 #=====================
 theme1=theme(  panel.background = element_rect(fill = "white", color = "white", linewidth = 0.25, linetype = "solid"),
@@ -126,69 +124,6 @@ ext_f6c <- ggplot(all_df, aes(x = feature, y = count, fill=group)) +
 
 pdf(paste0(path_fig6,"ext_f6c.new_route_triplet_bars_TF_and_target.pdf"), width = 3.9, height = 2.7)
 print(ext_f6c)
-dev.off()
-
-#============================
-# fig ex6d
-
-gsea_df <- read.csv(paste0(path_fig6_data, 'gsea_results.csv'), stringsAsFactors = FALSE)
-curves  <- read.csv(paste0(path_fig6_data, 'gsea_running_curves.csv'), stringsAsFactors = FALSE)
-hits_df <- read.csv(paste0(path_fig6_data, 'gsea_hit_positions.csv'), stringsAsFactors = FALSE)
-
-axis_labels  <- c(triplet_pairs = 'Rank (triplet-pair count)',
-                  cum_abs_estimate_total = 'Rank (cumulative |estimate|)')
-panel_labels <- c(expressed_TRUE = 'Transcribed enhancers',
-                  mediating_TRUE = 'Mediating enhancers')
-plot_sets <- c('expressed_TRUE', 'mediating_TRUE')
-axes_names <- c('triplet_pairs', 'cum_abs_estimate_total')
-
-make_gsea_cell <- function(axis_name, gs_name) {
-  
-  row <- gsea_df[gsea_df$axis == axis_name & gsea_df$gene_set == gs_name, ]
-  fdr_label <- if (nrow(row) == 0) {
-    'FDR=NA'
-  } else if (!row$meaningful) {
-    'FDR=N/A (trivial)'
-  } else if (!is.na(row$fdr)) {
-    paste0('FDR=', scientific(signif(row$fdr, 2)))
-  } else 'FDR=NA'
-  nes_label <- if (nrow(row) > 0 && !is.na(row$NES))
-    paste0('NES=', round(row$NES, 2)) else ''
-  annotation_colour <- if (nrow(row) > 0 && !is.na(row$fdr) && row$fdr < 0.05)
-    'red3' else 'grey30'
-  
-  cv <- curves[curves$axis == axis_name & curves$gene_set == gs_name, ]
-  hp <- hits_df[hits_df$axis == axis_name & hits_df$gene_set == gs_name, ]
-  
-  if (nrow(cv) == 0) return(patchwork::plot_spacer())
-  
-  col_curve <- if (nrow(row) > 0 && !is.na(row$NES) && row$NES > 0) '#B2182B' else '#2166AC'
-  ylim_range <- range(cv$es)
-  if (diff(ylim_range) < 0.01) ylim_range <- c(-0.05, 0.05)
-  rug_y <- ylim_range[1] - 0.05 * diff(ylim_range)
-  
-  p <- ggplot(cv, aes(x = rank, y = es)) +
-    geom_hline(yintercept = 0, colour = 'grey60', linetype = 'dashed', linewidth = 0.2) +
-    geom_line(colour = col_curve, linewidth = 0.3) +
-    { if (nrow(hp) > 0)
-      geom_segment(data = hp, aes(x = rank, xend = rank, y = rug_y, yend = ylim_range[1]),
-                   colour = col_curve, linewidth = 0.2, inherit.aes = FALSE) } +
-    annotate('text', x = -Inf, y = Inf, label = paste(nes_label, fdr_label, sep = '  '),
-             hjust = -0.05, vjust = 1.4, size = 1.8, colour = annotation_colour) +
-    scale_y_continuous(name = 'Enrichment score',
-                       limits = c(rug_y, ylim_range[2] * 1.05)) +
-    scale_x_continuous(name = axis_labels[axis_name]) +
-    ggtitle(panel_labels[gs_name]) +
-    theme1 + theme(axis.text.x = element_text(color ="black", angle=25, hjust=1, vjust=1))
-}
-
-cells <- lapply(axes_names, function(axis_name)
-  lapply(plot_sets, function(gs_name) make_gsea_cell(axis_name, gs_name)))
-
-ext_f6d <- (cells[[1]][[1]] | cells[[2]][[1]] | cells[[2]][[2]])
-
-pdf(paste0(path_fig6,"ext_f6d.gsea_enrichment_plots.pdf"), width = 3.3, height = 1.7)
-print(ext_f6d)
 dev.off()
 
 #===============================================================================

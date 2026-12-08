@@ -1,6 +1,6 @@
 # Enhancer-centred subnetwork
 
-Regenerates the data behind ExtFig7c.
+Regenerates the data behind Fig6e.
 
 * `build_subnetwork_data.R` — for each enhancer in its control panel
   (currently the TEAD4-regulated enhancer chr17_29042324_29043352), extracts
@@ -20,7 +20,7 @@ Reads, via `../config.R`: `lasso_network_filtered.rds`,
 (`primary_data_folder`), and the peak feature table
 `all_aCRE.TSS.access.markalone_cuttag.tsv.gz` (`raw_data_folder`).
 
-Writes `ExtFig7/data/subnetwork_edges.csv`, `subnetwork_nodes.csv` and
+Writes `Fig6/data/subnetwork_edges.csv`, `subnetwork_nodes.csv` and
 `subnetwork_activity.csv`.
 
 Cross-check (current network): TEAD4_chr17 has 2 TFs (POU5F1, TEAD4), 8

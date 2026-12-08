@@ -1,7 +1,7 @@
 # Per-enhancer centrality statistics
 
 Supplies the per-enhancer centrality table and the GSEA tables behind
-ExtFig6d.
+Fig6d.
 
 Run in this order, from inside this folder:
 

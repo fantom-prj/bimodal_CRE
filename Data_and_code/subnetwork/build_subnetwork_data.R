@@ -1,6 +1,6 @@
 #### Regeneration script: enhancer-centred subnetwork ####
 #
-# Feeds: ExtFig7/scFig_ex7.R (panel c)
+# Feeds: Fig6/scFig6.R (panel e)
 #
 # Extracts, for each enhancer listed in the control panel, its neighbourhood
 # in the filtered GRN: the TFs regulating it and the genes whose promoters it
@@ -30,7 +30,7 @@
 #   [raw_data_folder]/all_aCRE.TSS.access.markalone_cuttag.tsv.gz
 #   ../network_loading/network_thresholds.txt
 #
-# Writes (into ExtFig7/data/):
+# Writes (into Fig6/data/):
 #   subnetwork_edges.csv     subnetwork, from, to, edge_type, measurement,
 #                            sign, estimate, only_with_enhancer_tCRE
 #   subnetwork_nodes.csv     subnetwork, node, node_type, label, promoter,
@@ -48,7 +48,7 @@ no_tcre_file   <- file.path(primary_data_folder, '5_lasso_models/lasso_network_w
 dataset_file   <- file.path(primary_data_folder, '4_preparing_dataset/dataset.rds')
 peak_file      <- file.path(raw_data_folder, 'all_aCRE.TSS.access.markalone_cuttag.tsv.gz')
 thresholds_file <- '../network_loading/network_thresholds.txt'
-out_dir        <- '../../ExtFig7/data'
+out_dir        <- '../../Fig6/data'
 
 # enhancer(s) to extract, named by subnetwork
 subnetworks <- c(
