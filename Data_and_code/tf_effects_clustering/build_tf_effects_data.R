@@ -33,7 +33,8 @@
 #     the heatmap DISPLAYS the plain column-scaled matrix sh.
 #   * Rows are ordered by descending log rank-product rk before splitting.
 #   * row_group_fine's factor levels set the heatmap's top-to-bottom group
-#     order; row_order is NOT compatible with row_split + cluster_rows = TRUE.
+#     order (scFig5.R draws the groups with cluster_row_slices = FALSE).
+#     row_order is NOT compatible with row_split + cluster_rows = TRUE.
 #   * The column dendrogram has its last two leaves swapped via
 #     dendextend::rotate() so the promoter columns read aCRE-then-tCRE.
 #
@@ -175,20 +176,22 @@ message('  Activator-like clusters: ', max(act_sub),
         ' (sizes: ', paste(sort(table(act_sub), decreasing = TRUE), collapse = ', '), ')')
 
 # remap raw cutree cluster numbers to the published labels
-cluster_label_map <- c('1' = 'Activator-like 1',
-                       '3' = 'Activator-like 2',
+# Sub-cluster 3 is labelled Mixed: its effects are weak and of mixed sign
+# outside promoter transcription.
+cluster_label_map <- c('1' = 'Activator-like',
                        '2' = 'Mixed 1',
                        '4' = 'Mixed 2',
-                       '5' = 'Mixed 3')
+                       '3' = 'Mixed 3',
+                       '5' = 'Mixed 4')
 act_labels <- cluster_label_map[as.character(act_sub)]
 names(act_labels) <- names(act_sub)
 
 row_group_fine <- row_group
 row_group_fine[names(act_sub)] <- act_labels
 
-# factor levels control heatmap top-to-bottom group order
-group_level_order <- c('Activator-like 1', 'Activator-like 2',
-                       'Mixed 1', 'Mixed 2', 'Repressor-like', 'Mixed 3')
+# factor levels set the heatmap's top-to-bottom group order
+group_level_order <- c('Activator-like', 'Mixed 1', 'Mixed 2', 'Mixed 3',
+                       'Mixed 4', 'Repressor-like')
 row_group_fine <- factor(row_group_fine, levels = group_level_order)
 
 # column dendrogram — Euclidean on sqrt-signed values, last two leaves swapped
