@@ -279,7 +279,9 @@ f5d=ggplot(category_table1, aes(x = as.character(sweep_value), y=pct, fill=categ
   scale_fill_manual(values=category_colours, labels=category_labels)+
   geom_text(aes(label=n),position = position_stack(vjust = 0.5), size=1.8,color="black")+
   labs(x="|estimate| percentile per stratum", y = "% of promoters", title="Uncoupled TF contribution to CRE transcription and accessibility") +
-  theme1
+  theme1 +
+  # centre the title on the whole panel: it is wider than the plotting area
+  theme(plot.title.position = 'plot')
 pdf(paste0(path_fig5,"f5d.stacked_TF_promoter_estimate_pctl2.pdf"), width = 3.4, height = 2)
 print(f5d)
 dev.off()
