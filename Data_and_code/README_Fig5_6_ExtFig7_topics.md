@@ -4,7 +4,7 @@ This document covers the subset of `Data_and_code/` subfolders behind
 Figures 5-6 and Extended Data Figure 7: `grn_reconstruction_pipeline/`,
 `tf_effects_clustering/`, `threshold_sensitivity_sweep/`,
 `chipseq_eqtl_validation/`, `network_basic_stats/`, `tCRE_topology/`,
-`enhancer_centrality_stats/`, `ep_enrichment/`,
+`enhancer_centrality_stats/`, `ep_enrichment/`, `subnetwork/`,
 `tf_tf_umap/`, `abc_validation/`, and `network_loading/` — plus `config.R`
 at the top of this folder. 
 
@@ -35,8 +35,9 @@ consumers.
 | `network_basic_stats/` | Node/edge counts across all 8 network variants | Ext5c (both node and edge panels) |
 | `abc_validation/` | Network-tier vs ABC concordance F1 table (`tier_comparison.csv`) | Ext5d |
 | `tCRE_topology/` | New-route triplet table + distance-binning tables (with/without tCRE) | Fig6b, Fig6c, Ext6b, Ext6c |
-| `enhancer_centrality_stats/` | Copy of the pipeline's `all_enhancers_stats.csv` + GSEA of the centrality rankings | Ext6d |
+| `enhancer_centrality_stats/` | Copy of the pipeline's `all_enhancers_stats.csv` + GSEA of the centrality rankings | Fig6d |
 | `ep_enrichment/` | Promoter-collapsed epigenomic feature enrichment table | Ext7a |
+| `subnetwork/` | Enhancer-centred subnetwork: edges, nodes and pseudotime activity (`subnetwork_*.csv`) | Fig6e |
 | `tf_tf_umap/` | TF coefficient/association matrices + fixed UMAP layout + dominance classification | Ext7b |
 | `network_loading/` | Shared helper (`load_and_filter_network.R`) + canonical `network_thresholds.txt` (written by `grn_reconstruction_pipeline/6_filter_network.R`) — sourced by most of the above, not a data-producer itself | (infrastructure only) |
 
@@ -58,8 +59,7 @@ Each figure's panels are saved as standalone PDF files in that figure's own
 panels into one page: each multi-panel figure is composed by hand in Affinity
 Designer from these panel files (`Fig5/scFig5.afdesign`,
 `Fig5/scexFig5.afdesign`, `Fig6/scFig6.afdesign`, `Fig6/scexFig6.afdesign`,
-`ExtFig7/scexFig7.afdesign`). The exported PDFs next to them
-(`*_obsolete.pdf`) predate the current panels.
+`ExtFig7/scexFig7.afdesign`).
 
 ## Computational environment
 

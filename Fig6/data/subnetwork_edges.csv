@@ -1,0 +1,13 @@
+"subnetwork","from","to","edge_type","measurement","sign","estimate","only_with_enhancer_tCRE"
+"TEAD4_chr17","POU5F1","chr17_29042324_29043352","TF_enhancer","transcription","positive",0.628167979267419,TRUE
+"TEAD4_chr17","TEAD4","chr17_29042324_29043352","TF_enhancer","transcription","positive",0.279076419715108,TRUE
+"TEAD4_chr17","chr17_29042324_29043352","RAB34","enhancer_gene","accessibility","positive",0.178996302522655,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","RPL23A","enhancer_gene","accessibility","positive",0.15244404234697,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","TLCD1","enhancer_gene","accessibility","positive",0.193080464783175,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","TLCD1","enhancer_gene","transcription","positive",0.51486692325987,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","TRAF4","enhancer_gene","accessibility","negative",-0.135633947785059,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","TRAF4","enhancer_gene","transcription","negative",-0.257162019718528,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","ERAL1","enhancer_gene","transcription","positive",0.329126127706433,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","MYO18A","enhancer_gene","accessibility","negative",-0.116964357059155,FALSE
+"TEAD4_chr17","chr17_29042324_29043352","NUFIP2","enhancer_gene","accessibility","negative",-0.132082939894111,TRUE
+"TEAD4_chr17","chr17_29042324_29043352","TAOK1","enhancer_gene","accessibility","negative",-0.239550086282647,FALSE

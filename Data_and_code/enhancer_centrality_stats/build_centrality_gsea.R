@@ -1,4 +1,4 @@
-#### Regeneration script: GSEA of enhancer centrality (ExtFig6d) ####
+#### Regeneration script: GSEA of enhancer centrality (Fig6d) ####
 #
 # Tests whether expressed (transcribed) enhancers and mediating enhancers
 # (enhancers that are themselves TF targets) sit at the top of the two

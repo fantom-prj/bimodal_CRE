@@ -1,7 +1,7 @@
 #### Regeneration script: per-enhancer centrality statistics (provenance) ####
 #
 # Supplies the per-enhancer centrality table read by build_centrality_gsea.R
-# (ExtFig6d).
+# (Fig6d).
 #
 # This script performs no computation. Its input is produced in
 # primary_data_folder by build_enhancer_stats.R (positive_only = FALSE, i.e.

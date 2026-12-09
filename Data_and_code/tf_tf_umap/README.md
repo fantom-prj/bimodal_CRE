@@ -5,7 +5,7 @@ ExtFig7b.
 
 * `build_tf_umap_data.R` — builds a fixed 2D layout for every TF in the
   network (network loading/filtering by adjpvalue, dev_ratio, per-stratum
-  |estimate| p90, positive-only EP edges; a TF co-expression matrix from
+  |estimate| p90; a TF co-expression matrix from
   pseudotime-smoothed expression; the three TF-TF regulatory coefficient
   matrices — direct, indirect, and combined; a combined association matrix
   reduced via PCA then UMAP), then classifies each TF by whether its
@@ -19,6 +19,6 @@ pseudotime table, and a stage-marker TF annotation table (both via
 Writes `ExtFig7/data/tf_umap_dominance.rds`: layout_all, edge_direct,
 edge_indirect, node_names, umap_fixed, num_label_per_cat, dom_colours.
 
-Cross-check (this run): 350 TFs, 130,440 filtered edges, 1,198 direct /
-882 indirect / 2,012 combined non-zero TF-TF coefficient entries; dominance
-breakdown Direct-dominant=170, Indirect-dominant=34, Mixed=100.
+Cross-check (this run): 350 TFs, 141,733 filtered edges, 1,198 direct /
+1,062 indirect / 2,190 combined non-zero TF-TF coefficient entries; dominance
+breakdown Direct-dominant=141, Indirect-dominant=43, Mixed=123.

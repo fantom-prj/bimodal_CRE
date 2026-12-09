@@ -1,0 +1,12 @@
+"subnetwork","node","node_type","label","promoter","distance_kb","iPSC_state","iPSC_SE","iPSC_accessible","iPSC_transcribed","NSC_state","NSC_SE","NSC_accessible","NSC_transcribed","Neuron_state","Neuron_SE","Neuron_accessible","Neuron_transcribed"
+"TEAD4_chr17","POU5F1","TF","POU5F1",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","TEAD4","TF","TEAD4",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","RAB34","gene","RAB34","chr17_28717429_28718385",-325,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","RPL23A","gene","RPL23A","chr17_28719341_28720278",-323,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","TLCD1","gene","TLCD1","chr17_28727828_28728448",-315,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","TRAF4","gene","TRAF4","chr17_28743551_28744504",-299,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","ERAL1","gene","ERAL1","chr17_28854481_28855402",-188,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","MYO18A","gene","MYO18A","chr17_29179995_29180926",138,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","NUFIP2","gene","NUFIP2","chr17_29293758_29294672",251,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","TAOK1","gene","TAOK1","chr17_29389868_29390775",347,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"TEAD4_chr17","chr17_29042324_29043352","enhancer","chr17:29042324",NA,0,"Active_enhancer","No",1,1,"Active_enhancer","No",1,1,"Repressed_enhancer","No",1,1

@@ -102,6 +102,10 @@ ha_row <- if (include_logrp_annotation) {
   NULL
 }
 
+# Group titles are written horizontally: the smallest groups are too short
+# for a rotated title, and rotated titles of adjacent small groups overlap.
+levels(row_group_fine) <- sub('-like', '-\nlike', levels(row_group_fine), fixed = TRUE)
+
 # Display sh (scaled); cluster on sh_sqrt (compressed) within each split group.
 ht <- Heatmap(sh,
               name                     = paste0('Scaled TF effect\n[', stat_label, ']'),
@@ -109,6 +113,7 @@ ht <- Heatmap(sh,
               row_split                = row_group_fine,
               cluster_columns          = cdend,
               cluster_rows             = TRUE,
+              cluster_row_slices       = FALSE,  # groups in factor-level order
               clustering_distance_rows = function(m) dist(sqrt_signed(m)),
               clustering_method_rows   = 'ward.D2',
               top_annotation           = ha_col,
@@ -116,6 +121,7 @@ ht <- Heatmap(sh,
               show_row_names           = FALSE,
               show_column_names        = FALSE,
               row_title_gp             = gpar(fontfamily = 'Arial', fontsize = 6),
+              row_title_rot            = 0,
               column_title_gp          = gpar(fontfamily = 'Arial', fontsize = 7),
               heatmap_legend_param     = list(
                 title_gp     = gpar(fontfamily = 'Arial', fontsize = 6),
@@ -273,7 +279,9 @@ f5d=ggplot(category_table1, aes(x = as.character(sweep_value), y=pct, fill=categ
   scale_fill_manual(values=category_colours, labels=category_labels)+
   geom_text(aes(label=n),position = position_stack(vjust = 0.5), size=1.8,color="black")+
   labs(x="|estimate| percentile per stratum", y = "% of promoters", title="Uncoupled TF contribution to CRE transcription and accessibility") +
-  theme1
+  theme1 +
+  # centre the title on the whole panel: it is wider than the plotting area
+  theme(plot.title.position = 'plot')
 pdf(paste0(path_fig5,"f5d.stacked_TF_promoter_estimate_pctl2.pdf"), width = 3.4, height = 2)
 print(f5d)
 dev.off()

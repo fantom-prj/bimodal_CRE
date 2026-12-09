@@ -6,6 +6,8 @@ path_code      <- paste0(primary_folder, 'Data_and_code/')
 library(ggplot2)
 library(dplyr)
 library(ggforce)
+library(scales)
+library(patchwork)
 
 #=====================
 theme1=theme(  panel.background = element_rect(fill = "white", color = "white", linewidth = 0.25, linetype = "solid"),
@@ -51,7 +53,9 @@ f6a=ggplot(category_table1, aes(x = as.character(sweep_value), y=pct, fill=categ
   scale_fill_manual(values=category_colours, labels=category_labels)+
   geom_text(aes(label=n),position = position_stack(vjust = 0.5), size=1.8,color="black")+
   labs(x="|estimate| percentile per stratum", y = "% of enhancers", title="Uncoupled TF contribution to enhancer transcription and accessibility") +
-  theme1
+  theme1 +
+  # centre the title on the whole panel: it is wider than the plotting area
+  theme(plot.title.position = 'plot')
 pdf(paste0(path_fig6,"f6a.stacked_TF_enhancer_estimate_pctl2.pdf"), width = 3.4, height = 2)
 print(f6a)
 dev.off()
@@ -229,4 +233,238 @@ dev.off()
 
 #===============================================================================
 
+#============================
+# fig 6d
+# GSEA curves, stacked vertically to match the height of 6c.
 
+gsea_df <- read.csv(paste0(path_fig6_data, 'gsea_results.csv'), stringsAsFactors = FALSE)
+curves  <- read.csv(paste0(path_fig6_data, 'gsea_running_curves.csv'), stringsAsFactors = FALSE)
+hits_df <- read.csv(paste0(path_fig6_data, 'gsea_hit_positions.csv'), stringsAsFactors = FALSE)
+
+axis_labels  <- c(triplet_pairs = 'Rank (triplet-pair count)',
+                  cum_abs_estimate_total = 'Rank (cumulative |estimate|)')
+panel_labels <- c(expressed_TRUE = 'Transcribed enhancers',
+                  mediating_TRUE = 'Mediating enhancers')
+plot_sets <- c('expressed_TRUE', 'mediating_TRUE')
+axes_names <- c('triplet_pairs', 'cum_abs_estimate_total')
+
+make_gsea_cell <- function(axis_name, gs_name) {
+  
+  row <- gsea_df[gsea_df$axis == axis_name & gsea_df$gene_set == gs_name, ]
+  fdr_label <- if (nrow(row) == 0) {
+    'FDR=NA'
+  } else if (!row$meaningful) {
+    'FDR=N/A (trivial)'
+  } else if (!is.na(row$fdr)) {
+    paste0('FDR=', scientific(signif(row$fdr, 2)))
+  } else 'FDR=NA'
+  nes_label <- if (nrow(row) > 0 && !is.na(row$NES))
+    paste0('NES=', round(row$NES, 2)) else ''
+  annotation_colour <- if (nrow(row) > 0 && !is.na(row$fdr) && row$fdr < 0.05)
+    'red3' else 'grey30'
+  
+  cv <- curves[curves$axis == axis_name & curves$gene_set == gs_name, ]
+  hp <- hits_df[hits_df$axis == axis_name & hits_df$gene_set == gs_name, ]
+  
+  if (nrow(cv) == 0) return(patchwork::plot_spacer())
+  
+  col_curve <- if (nrow(row) > 0 && !is.na(row$NES) && row$NES > 0) '#B2182B' else '#2166AC'
+  ylim_range <- range(cv$es)
+  if (diff(ylim_range) < 0.01) ylim_range <- c(-0.05, 0.05)
+  rug_y <- ylim_range[1] - 0.05 * diff(ylim_range)
+  
+  p <- ggplot(cv, aes(x = rank, y = es)) +
+    geom_hline(yintercept = 0, colour = 'grey60', linetype = 'dashed', linewidth = 0.2) +
+    geom_line(colour = col_curve, linewidth = 0.3) +
+    { if (nrow(hp) > 0)
+      geom_segment(data = hp, aes(x = rank, xend = rank, y = rug_y, yend = ylim_range[1]),
+                   colour = col_curve, linewidth = 0.2, inherit.aes = FALSE) } +
+    annotate('text', x = -Inf, y = Inf, label = paste(nes_label, fdr_label, sep = '  '),
+             hjust = -0.05, vjust = 1.4, size = 1.8, colour = annotation_colour) +
+    scale_y_continuous(name = 'Enrichment score',
+                       limits = c(rug_y, ylim_range[2] * 1.05)) +
+    scale_x_continuous(name = axis_labels[axis_name]) +
+    ggtitle(panel_labels[gs_name]) +
+    theme1 + theme(axis.text.x = element_text(color ="black", angle=25, hjust=1, vjust=1))
+}
+
+cells <- lapply(axes_names, function(axis_name)
+  lapply(plot_sets, function(gs_name) make_gsea_cell(axis_name, gs_name)))
+
+f6d <- (cells[[1]][[1]] / cells[[2]][[1]] / cells[[2]][[2]])
+
+pdf(paste0(path_fig6,"f6d.gsea_enrichment_plots.pdf"), width = 3.3, height = 3.4)
+print(f6d)
+dev.off()
+
+
+#==========================
+# fig 6e
+# Enhancer-centred subnetwork (TEAD4, chr17:29.04 Mb): regulating TFs (left),
+# the enhancer (centre) and its target genes ordered by genomic position
+# (right). The enhancer's accessibility (ATAC) and transcription (TSS) are
+# modelled separately, and each edge attaches to the half that carries it.
+# Edge colour is the sign of the coefficient, width its |estimate|; a yellow
+# halo marks a TF-enhancer or enhancer-gene link absent from the network
+# built without enhancer transcription. Strips show activity along
+# pseudotime (20 metacell bins, min-max per row).
+
+sn_edges    <- read.csv(paste0(path_fig6_data, 'subnetwork_edges.csv'),    stringsAsFactors = FALSE)
+sn_nodes    <- read.csv(paste0(path_fig6_data, 'subnetwork_nodes.csv'),    stringsAsFactors = FALSE)
+sn_activity <- read.csv(paste0(path_fig6_data, 'subnetwork_activity.csv'), stringsAsFactors = FALSE)
+
+sign_cols   <- c(positive = '#B2182B', negative = '#2166AC')
+stage_cols  <- c(iPSC = '#66C2A5', NSC = '#FC8D62', Neuron = '#8DA0CB')
+halo_col    <- '#F6C85F'
+state_short <- c(Active_enhancer = 'active', Primed_enhancer = 'primed',
+                 Repressed_enhancer = 'repressed', CTCF = 'CTCF')
+
+# x layout (data units)
+x_tf_strip  <- c(0, 2.2);   x_tf_label   <- 3.4;  x_tf_edge <- 3.5
+x_enh       <- c(4.65, 5.95)
+x_gene_edge <- 7.15;        x_gene_label <- 7.25; x_gene_strip <- c(9.0, 11.2)
+n_bins      <- max(sn_activity$bin)
+
+strip_rects <- function(act, x0, x1, y, h = 0.5) {
+  w <- (x1 - x0) / n_bins
+  data.frame(xmin = x0 + (act$bin - 1) * w, xmax = x0 + act$bin * w,
+             ymin = y - h / 2, ymax = y + h / 2, value = act$value)
+}
+
+draw_subnetwork <- function(sn, title = NULL) {
+  e  <- sn_edges[sn_edges$subnetwork == sn, ]
+  nd <- sn_nodes[sn_nodes$subnetwork == sn, ]
+  enh_row <- nd[nd$node_type == 'enhancer', ]
+  enh <- enh_row$node
+
+  genes <- nd[nd$node_type == 'gene', ]
+  genes <- genes[order(genes$distance_kb), ]
+  tfs   <- nd[nd$node_type == 'TF', ]
+  # TFs with an accessibility edge on top (next to the ATAC half), then by strongest |estimate|
+  tf_atac <- tfs$node %in% e$from[e$edge_type == 'TF_enhancer' & e$measurement == 'accessibility']
+  tf_max  <- sapply(tfs$node, function(t) max(abs(e$estimate[e$from == t])))
+  tfs     <- tfs[order(-tf_atac, -tf_max), ]
+
+  n_rows  <- max(nrow(genes), nrow(tfs), 4)
+  genes$y <- rev(seq(1, n_rows, length.out = nrow(genes) + 2)[-c(1, nrow(genes) + 2)])
+  if (nrow(genes) >= 4) genes$y <- rev(seq(1, n_rows, length.out = nrow(genes)))
+  y_mid <- (1 + n_rows) / 2
+  tfs$y <- if (nrow(tfs) == 1) y_mid else
+    rev(seq(y_mid - (nrow(tfs) - 1) * 0.6, y_mid + (nrow(tfs) - 1) * 0.6, length.out = nrow(tfs)))
+
+  # enhancer box: ATAC half on top, TSS half below
+  box_h <- 1.5
+  enh_box <- data.frame(xmin = x_enh[1], xmax = x_enh[2],
+                        ymin = c(y_mid, y_mid - box_h / 2), ymax = c(y_mid + box_h / 2, y_mid),
+                        part = c('ATAC', 'TSS'))
+  attach_y <- function(m) ifelse(m == 'accessibility', y_mid + box_h / 4, y_mid - box_h / 4)
+
+  tf_e <- e[e$edge_type == 'TF_enhancer', ]
+  tf_e$x <- x_tf_edge; tf_e$y <- tfs$y[match(tf_e$from, tfs$node)]
+  tf_e$xend <- x_enh[1] - 0.06; tf_e$yend <- attach_y(tf_e$measurement)
+  g_e <- e[e$edge_type == 'enhancer_gene', ]
+  g_e$x <- x_enh[2] + 0.02; g_e$y <- attach_y(g_e$measurement)
+  g_e$xend <- x_gene_edge; g_e$yend <- genes$y[match(g_e$to, genes$node)]
+  ed <- rbind(tf_e, g_e)
+  ed$w <- abs(ed$estimate)
+
+  # activity strips
+  act <- sn_activity[sn_activity$subnetwork == sn, ]
+  strips <- rbind(
+    do.call(rbind, lapply(seq_len(nrow(tfs)), function(i)
+      strip_rects(act[act$node == tfs$node[i], ], x_tf_strip[1], x_tf_strip[2], tfs$y[i]))),
+    do.call(rbind, lapply(seq_len(nrow(genes)), function(i)
+      strip_rects(act[act$node == genes$node[i], ], x_gene_strip[1], x_gene_strip[2], genes$y[i]))),
+    strip_rects(act[act$node == enh & act$track == 'accessibility', ], x_enh[1] - 0.1, x_enh[2] + 0.1, y_mid - box_h / 2 - 0.75),
+    strip_rects(act[act$node == enh & act$track == 'transcription', ], x_enh[1] - 0.1, x_enh[2] + 0.1, y_mid - box_h / 2 - 1.5))
+  enh_strip_lab <- data.frame(x = x_enh[2] + 0.18, y = y_mid - box_h / 2 - c(0.75, 1.5), lab = c('ATAC', 'TSS'))
+
+  # stage bars above the strip columns
+  st <- unique(act[, c('bin', 'stage')])
+  y_top    <- max(genes$y) + 0.85
+  y_top_tf <- max(tfs$y) + 0.85
+  stage_bar <- function(x0, x1, y) {
+    w <- (x1 - x0) / n_bins
+    data.frame(xmin = x0 + (st$bin - 1) * w, xmax = x0 + st$bin * w,
+               ymin = y - 0.16, ymax = y + 0.16, stage = st$stage)
+  }
+  bars <- rbind(stage_bar(x_tf_strip[1], x_tf_strip[2], y_top_tf),
+                stage_bar(x_gene_strip[1], x_gene_strip[2], y_top))
+  stage_lab <- do.call(rbind, lapply(list(list(x_tf_strip, y_top_tf), list(x_gene_strip, y_top)), function(z) {
+    xr <- z[[1]]; w <- (xr[2] - xr[1]) / n_bins
+    do.call(rbind, lapply(names(stage_cols), function(s) {
+      b <- st$bin[st$stage == s]
+      data.frame(x = xr[1] + (mean(range(b)) - 0.5) * w, y = z[[2]], lab = s)
+    }))
+  }))
+  col_heads <- data.frame(x = c(mean(x_tf_strip), mean(x_gene_strip)),
+                          y = c(y_top_tf, y_top) + 0.5,
+                          lab = c('TF expression', 'Promoter activity'))
+
+  genes$text <- paste0(genes$label, '  ', ifelse(genes$distance_kb > 0, '+', ''), genes$distance_kb, ' kb')
+  enh_coord  <- strsplit(enh, '_')[[1]]
+  enh_title  <- paste0(enh_coord[1], ':', sprintf('%.2f', as.numeric(enh_coord[2]) / 1e6), ' Mb')
+
+  states <- sapply(c('iPSC', 'NSC', 'Neuron'), function(ct) {
+    s <- state_short[enh_row[[paste0(ct, '_state')]]]
+    s <- ifelse(is.na(s), 'unmarked', s)
+    if (identical(enh_row[[paste0(ct, '_SE')]], 'Yes')) s <- paste0(s, ', SE')
+    paste0(ct, ': ', s)
+  })
+
+  # stage bars use fixed fills, outside the activity fill scale
+  stage_rects <- lapply(names(stage_cols), function(s)
+    geom_rect(data = bars[bars$stage == s, ], aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+              fill = stage_cols[[s]], colour = NA))
+
+  ggplot() +
+    geom_diagonal(data = ed[ed$only_with_enhancer_tCRE, ],
+                  aes(x = x, y = y, xend = xend, yend = yend),
+                  linewidth = 1.9, colour = halo_col, strength = 0.6, lineend = 'round', show.legend = FALSE) +
+    geom_diagonal(data = ed, aes(x = x, y = y, xend = xend, yend = yend, colour = sign, linewidth = w),
+                  strength = 0.6, lineend = 'butt') +
+    geom_point(data = ed, aes(x = xend, y = yend, colour = sign),
+               shape = 17, size = 1.1, show.legend = FALSE) +
+    geom_rect(data = enh_box, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+              fill = c('grey92', '#FFF3D6'), colour = 'black', linewidth = 0.3) +
+    geom_text(data = enh_box, aes(x = (xmin + xmax) / 2, y = (ymin + ymax) / 2, label = part), size = 1.9) +
+    annotate('text', x = mean(x_enh), y = y_mid + box_h / 2 + 0.45, label = enh_title,
+             size = 2.1, fontface = 'bold') +
+    annotate('text', x = mean(x_enh), y = y_mid - box_h / 2 - 2.1, label = paste(states, collapse = '\n'),
+             size = 1.6, lineheight = 0.9, vjust = 1) +
+    geom_rect(data = strips, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = value)) +
+    geom_text(data = enh_strip_lab, aes(x = x, y = y, label = lab), size = 1.6, hjust = 0) +
+    scale_fill_gradient(low = 'grey96', high = '#3F007D', limits = c(0, 1),
+                        breaks = c(0, 1), labels = c('min', 'max'), name = 'Activity along\npseudotime') +
+    stage_rects +
+    geom_text(data = stage_lab, aes(x = x, y = y, label = lab), size = 1.3, colour = 'white', fontface = 'bold') +
+    geom_text(data = col_heads, aes(x = x, y = y, label = lab), size = 1.8) +
+    annotate('segment', x = 0.1, xend = 0.9, y = -0.5, yend = -0.5, colour = halo_col, linewidth = 1.9) +
+    annotate('text', x = 1.05, y = -0.5, label = 'link found only when enhancer transcription is measured',
+             size = 1.7, hjust = 0) +
+    geom_text(data = tfs, aes(x = x_tf_label, y = y, label = label), size = 2.0, hjust = 1, fontface = 'bold') +
+    geom_text(data = genes, aes(x = x_gene_label, y = y, label = text), size = 1.9, hjust = 0) +
+    scale_colour_manual(values = sign_cols, breaks = c('positive', 'negative'), name = 'Coefficient') +
+    scale_linewidth_continuous(range = c(0.25, 1.4), limits = c(0, 0.8), breaks = c(0.2, 0.4, 0.6),
+                               name = '|estimate|') +
+    coord_cartesian(clip = 'off') +
+    labs(title = title) +
+    guides(colour = guide_legend(order = 1, override.aes = list(linewidth = 0.8)),
+           linewidth = guide_legend(order = 2),
+           fill = guide_colourbar(order = 3, barwidth = unit(0.3, 'cm'), barheight = unit(1.2, 'cm'))) +
+    theme_void(base_size = 6) +
+    theme(legend.position = 'right', legend.key.size = unit(0.25, 'cm'),
+          legend.text = element_text(size = 5), legend.title = element_text(size = 5.5),
+          plot.title = element_text(size = 7, hjust = 0.5, face = 'bold'),
+          legend.box.margin = margin(l = 6),
+          plot.margin = margin(4, 8, 4, 8))
+}
+
+# Full figure width, legends on the right.
+f6e <- draw_subnetwork('TEAD4_chr17', 'TEAD4 subnetwork (chr17)')
+pdf(paste0(path_fig6, "f6e.subnetwork_TEAD4_chr17.pdf"), width = 7.0, height = 3.0)
+print(f6e)
+dev.off()
+
+
+#===============================================================================
